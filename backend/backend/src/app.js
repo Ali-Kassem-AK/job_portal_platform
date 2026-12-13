@@ -21,6 +21,8 @@ app.use('/api/employer', require('./routes/employer'));
 app.use('/api/profile', require('./routes/profile'));
 app.use('/api/saved', require('./routes/saved'));
 app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/analytics', require('./routes/analytics'));
+app.use('/api/ai', require('./routes/ai'));
 
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
 app.use(errorHandler);

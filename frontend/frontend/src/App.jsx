@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
+import ChatWidget from './components/ChatWidget.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="*" element={<p className="muted">Page not found.</p>} />
         </Routes>
       </main>
+      <ChatWidget />
     </>
   );
 }

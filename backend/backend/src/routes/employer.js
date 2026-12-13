@@ -13,18 +13,21 @@ router.get('/companies', async (req, res) => {
   res.json(rows);
 });
 
-/** GET /api/employer/jobs - all jobs (any status) of those companies, with application counts. */
+/** GET /api/employer/jobs - all jobs (any status) of those companies, with views & application counts (v_job_conversion). */
 router.get('/jobs', async (req, res) => {
   const rows = await query(
     `SELECT j.job_id, j.job_title, j.company_id, c.company_name, j.publication_status, j.posted_at,
             j.application_deadline, j.number_of_openings,
-            (SELECT COUNT(*) FROM Applications a WHERE a.job_id = j.job_id) AS applications
-       FROM Job_Postings j JOIN Companies c ON c.company_id = j.company_id
+            COALESCE(vc.views, 0) AS views,
+            COALESCE(vc.applications, 0) AS applications
+       FROM Job_Postings j
+       JOIN Companies c ON c.company_id = j.company_id
+       LEFT JOIN v_job_conversion vc ON vc.job_id = j.job_id
       WHERE j.company_id IN (?) ORDER BY j.created_at DESC`, [req.user.companyIds]);
   res.json(rows);
 });
 
-/** GET /api/employer/jobs/:id/applications?status=  - the pipeline for one job. */
+/** GET /api/employer/jobs/:id/applications?status=  - the pipeline for one job (summary backed by v_application_pipeline). */
 router.get('/jobs/:id/applications', async (req, res) => {
   const jobId = toId(req.params.id, 'job id');
   const [job] = await query('SELECT company_id, job_title FROM Job_Postings WHERE job_id = ?', [jobId]);
@@ -44,8 +47,7 @@ router.get('/jobs/:id/applications', async (req, res) => {
        LEFT JOIN Match_Scores ms ON ms.seeker_id = a.seeker_id AND ms.job_id = a.job_id
       WHERE a.job_id = ? ${statusFilter} ORDER BY a.applied_at DESC`, params);
   const summary = await query(
-    `SELECT s.status_name AS status, COUNT(*) AS count FROM Applications a
-       JOIN Application_Statuses s ON s.status_id = a.current_status_id WHERE a.job_id = ? GROUP BY s.status_name`, [jobId]);
+    `SELECT status_name AS status, applications AS count FROM v_application_pipeline WHERE job_id = ?`, [jobId]);
   res.json({ job: { job_id: jobId, job_title: job.job_title }, summary, applications });
 });
 

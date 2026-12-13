@@ -48,6 +48,16 @@ async function login(email) {
   r = await call('GET', '/api/jobs?work_mode=BOGUS');
   check('bad filter value -> 400', r.status === 400);
 
+  console.log('Public analytics endpoints (Gold Views)');
+  r = await call('GET', '/api/analytics/overview?limit=5');
+  check('analytics overview returns platform KPIs, categories, and skills',
+    r.status === 200 && r.data.platform && r.data.platform.open_jobs > 0
+    && Array.isArray(r.data.topCategories) && Array.isArray(r.data.topSkills));
+  r = await call('GET', '/api/analytics/categories');
+  check('analytics categories returns category demand rows', r.status === 200 && Array.isArray(r.data) && r.data.length > 0);
+  r = await call('GET', '/api/analytics/skills?limit=10');
+  check('analytics skills returns skill demand vs supply rows', r.status === 200 && Array.isArray(r.data) && r.data.length > 0);
+
   console.log('Pick a seeker and an open job they have not applied to');
   const [pick] = await query(
     `SELECT js.seeker_id, u.email AS seeker_email, j.job_id, j.company_id
@@ -106,16 +116,30 @@ async function login(email) {
   check('duplicate education -> 409', r.status === 409);
   r = await call('GET', '/api/employer/jobs', { token: seekerToken });
   check('seeker cannot use employer area -> 403', r.status === 403);
+  r = await call('GET', '/api/analytics/seeker', { token: seekerToken });
+  check('seeker analytics returns funnel & saved jobs counts',
+    r.status === 200 && r.data.seeker_id === pick.seeker_id && r.data.total_applications >= 1);
+  r = await call('GET', '/api/analytics/employer', { token: seekerToken });
+  check('seeker cannot access employer analytics -> 403', r.status === 403);
 
   console.log('Employer flow');
   const hrToken = await login(hr.email);
   r = await call('GET', '/api/employer/jobs', { token: hrToken });
-  check('employer sees own jobs with counts', r.status === 200 && r.data.some((j) => j.job_id === pick.job_id));
+  check('employer sees own jobs with views & application counts',
+    r.status === 200 && r.data.some((j) => j.job_id === pick.job_id && typeof j.views === 'number'));
   r = await call('GET', `/api/employer/jobs/${pick.job_id}/applications`, { token: hrToken });
   check('pipeline contains the new application', r.data.applications.some((a) => a.application_id === appId));
+  r = await call('GET', '/api/analytics/employer', { token: hrToken });
+  check('employer analytics returns company summaries & job performance',
+    r.status === 200 && r.data.companies.length > 0 && r.data.jobs.some((j) => j.job_id === pick.job_id));
+  r = await call('GET', `/api/analytics/employer/jobs/${pick.job_id}`, { token: hrToken });
+  check('employer single-job analytics returns job, conversion, and pipeline',
+    r.status === 200 && r.data.job.job_id === pick.job_id && Array.isArray(r.data.pipeline));
   const outsiderToken = await login(outsider.email);
   r = await call('GET', `/api/employer/jobs/${pick.job_id}/applications`, { token: outsiderToken });
   check("other company cannot view this job's pipeline -> 403", r.status === 403);
+  r = await call('GET', `/api/analytics/employer/jobs/${pick.job_id}`, { token: outsiderToken });
+  check("other company cannot view this job's analytics -> 403", r.status === 403);
   r = await call('GET', `/api/applications/${appId}`, { token: outsiderToken });
   check('other company cannot open the application -> 403', r.status === 403);
   r = await call('PATCH', `/api/applications/${appId}/status`, { token: hrToken, body: { status: 'Hired' } });
