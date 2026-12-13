@@ -1,0 +1,47 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../api.js';
+import StatusBadge from '../components/StatusBadge.jsx';
+import { shortDate } from '../format.js';
+
+export default function MyApplications() {
+  const [apps, setApps] = useState(null);
+  const [error, setError] = useState('');
+
+  const load = useCallback(() => {
+    api('/applications/mine').then(setApps).catch((e) => setError(e.message));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function withdraw(a) {
+    if (!window.confirm(`Withdraw your application for "${a.job_title}"? This cannot be undone.`)) return;
+    try {
+      await api(`/applications/${a.application_id}/withdraw`, { method: 'POST', body: {} });
+      load();
+    } catch (e) { setError(e.message); }
+  }
+
+  return (
+    <>
+      <h2>My applications</h2>
+      {error && <p className="error">{error}</p>}
+      {!apps && !error && <p className="muted">Loading…</p>}
+      {apps?.length === 0 && <p className="muted">You haven't applied to any jobs yet. <Link to="/jobs">Browse jobs</Link></p>}
+      <div className="list">
+        {apps?.map((a) => (
+          <div key={a.application_id} className="card row-card">
+            <div>
+              <h3><Link to={`/jobs/${a.job_id}`}>{a.job_title}</Link></h3>
+              <p className="company">{a.company_name}</p>
+              <p className="muted small">Applied {shortDate(a.applied_at)} · last update {shortDate(a.last_updated_at)}</p>
+            </div>
+            <div className="right">
+              <StatusBadge status={a.status} />
+              {!a.is_terminal && <button className="btn btn-outline" onClick={() => withdraw(a)}>Withdraw</button>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}

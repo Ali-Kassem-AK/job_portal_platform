@@ -1,0 +1,52 @@
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { api, getToken, setToken } from './api.js';
+
+const AuthContext = createContext(null);
+export const useAuth = () => useContext(AuthContext);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(!!getToken()); // only wait if there is a token to check
+
+  const loadMe = useCallback(async () => {
+    try {
+      setUser(await api('/auth/me'));
+    } catch {
+      setToken(null); // expired or invalid session
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { if (getToken()) loadMe(); }, [loadMe]);
+
+  async function login(email, password) {
+    const { token } = await api('/auth/login', { method: 'POST', body: { email, password } });
+    setToken(token);
+    await loadMe();
+  }
+
+  async function register(form) {
+    const { token } = await api('/auth/register', { method: 'POST', body: form });
+    setToken(token);
+    await loadMe();
+  }
+
+  async function logout() {
+    try { await api('/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
+    setToken(null);
+    setUser(null);
+  }
+
+  const value = {
+    user,
+    loading,
+    isSeeker: !!user?.seekerId,
+    isEmployer: !!user?.companyIds?.length,
+    login,
+    register,
+    logout,
+  };
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
