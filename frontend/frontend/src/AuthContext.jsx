@@ -21,6 +21,13 @@ export function AuthProvider({ children }) {
 
   useEffect(() => { if (getToken()) loadMe(); }, [loadMe]);
 
+  // api.js fires this when the server rejects our token: show the logged-out state straight away.
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener('auth-expired', onExpired);
+    return () => window.removeEventListener('auth-expired', onExpired);
+  }, []);
+
   async function login(email, password) {
     const { token } = await api('/auth/login', { method: 'POST', body: { email, password } });
     setToken(token);

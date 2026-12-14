@@ -7,6 +7,9 @@ import Register from './pages/Register.jsx';
 import Jobs from './pages/Jobs.jsx';
 import JobDetail from './pages/JobDetail.jsx';
 import MyApplications from './pages/MyApplications.jsx';
+import ApplicationDetail from './pages/ApplicationDetail.jsx';
+import Interviews from './pages/Interviews.jsx';
+import Profile from './pages/Profile.jsx';
 import SavedJobs from './pages/SavedJobs.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import EmployerDashboard from './pages/EmployerDashboard.jsx';
@@ -24,6 +27,9 @@ export default function App() {
           <Route path="/jobs" element={<Jobs />} />
           <Route path="/jobs/:id" element={<JobDetail />} />
           <Route path="/applications" element={<ProtectedRoute role="seeker"><MyApplications /></ProtectedRoute>} />
+          <Route path="/applications/:id" element={<ProtectedRoute role="seeker"><ApplicationDetail /></ProtectedRoute>} />
+          <Route path="/interviews" element={<ProtectedRoute><Interviews /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute role="seeker"><Profile /></ProtectedRoute>} />
           <Route path="/saved" element={<ProtectedRoute role="seeker"><SavedJobs /></ProtectedRoute>} />
           <Route path="/employer" element={<ProtectedRoute role="employer"><EmployerDashboard /></ProtectedRoute>} />
           <Route path="/employer/jobs/new" element={<ProtectedRoute role="employer"><PostJob /></ProtectedRoute>} />

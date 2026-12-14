@@ -9,12 +9,14 @@ Database errors raised by those rules (`SIGNAL SQLSTATE '45000'`) are returned t
 
 1. Load `database/job_portal_Final.sql` into MySQL (it drops and recreates the `job_portal` database, including all 4 operational views and 6 gold analytics views). If you already imported an earlier SQL file, run only `database/gold_views.sql` to add the gold views without wiping data.
 2. `cd backend/backend && npm install`
-3. `cp .env.example .env` and set `DB_USER` / `DB_PASSWORD`.
-4. `npm run reset-passwords` (dev only) – the generated data has random password hashes, this gives
-   every account the password `Password123!`.
+3. `cp .env.example .env` and set `DB_USER`, `DB_PASSWORD`, and (optionally) `GROQ_API_KEY`.
+4. `npm run reset-passwords` (dev only) – gives every seeded account the password `Password123!`.
 5. `npm run dev` → http://localhost:3000/api/health
-6. `npm test` – end-to-end checks against the real database (it creates a few extra rows and
-   resets the password of three demo accounts).
+6. Run tests against the live database:
+   - `npm test` (58 core + Gold Views analytics checks)
+   - `npm run test:profile` (seeker profile, resumes, certifications, languages, preferences)
+   - `npm run test:hiring` (interviews, panelist feedback, offers)
+   - `npm run test:startup` (session revocation on startup)
 
 Sample logins (password `Password123!` after step 4):
 
@@ -32,9 +34,9 @@ set `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` in `.env` (localhost is allowed automat
 
 `POST /api/auth/login` returns a random opaque token. Only its SHA-256 hash is stored in
 `User_Sessions`, so logout really invalidates it. Send it as `Authorization: Bearer <token>`.
-Sessions last `SESSION_DAYS` (default 7).
+Sessions last `SESSION_DAYS` (default 7). When `REVOKE_SESSIONS_ON_START=true`, active sessions are ended on server startup.
 
-## Endpoints (phase 1 + analytics views)
+## Endpoints
 
 | Method & path | Who | What |
 |---|---|---|
@@ -43,23 +45,21 @@ Sessions last `SESSION_DAYS` (default 7).
 | GET `/api/lookups` | public | categories, job types, skills, cities, … for forms/filters |
 | GET `/api/jobs` | public | search: `q, category_id, job_type_id, experience_level_id, work_mode, city_id, skill_id, min_salary, page, limit` |
 | GET `/api/jobs/:id` | public | full detail (+ `myApplication`, `saved` when signed in as seeker) |
-| POST `/api/jobs` | employer/recruiter | create draft or published job with skills, locations, benefits, questions (+ `internship` / `volunteer` details for those job types) |
+| POST `/api/jobs` | employer/recruiter | create draft or published job with skills, locations, benefits, questions (+ `internship` / `volunteer` details) |
 | PATCH `/api/jobs/:id/status` | employer/recruiter | publish / close / archive |
 | POST `/api/applications` | seeker | apply (answers screening questions) |
-| GET `/api/applications/mine` | seeker | my applications |
-| GET `/api/applications/:id` | applicant or employer | details, history, answers, interviews, offers |
+| GET `/api/applications/mine` | seeker | my applications (includes `pending_offers` & `upcoming_interviews`) |
+| GET `/api/applications/:id` | applicant or employer | details, history, answers, interviews (with panel/feedback for employers), offers |
 | PATCH `/api/applications/:id/status` | employer (or applicant: Withdrawn) | move through the pipeline |
 | POST `/api/applications/:id/withdraw` | seeker | withdraw |
-| GET `/api/employer/companies`, `/jobs`, `/jobs/:id/applications` | employer/recruiter | dashboard + pipeline (uses `v_job_conversion` & `v_application_pipeline`) |
-| GET `/api/analytics/overview`, `/categories`, `/skills` | public | platform KPIs, category demand & skill demand (`v_gold_platform_overview`, `v_gold_category_demand`, `v_gold_skill_demand`) |
-| GET `/api/analytics/employer`, `/employer/jobs/:id` | employer/recruiter | company hiring summary & per-job funnel (`v_gold_company_hiring_summary`, `v_gold_employer_job_performance`) |
+| GET `/api/applications/:id/colleagues` · POST `/api/applications/:id/interviews` | employer/recruiter | schedule interviews & assign panelists |
+| GET `/api/interviews` · PATCH `/api/interviews/:id/status`, `/response` · POST `/api/interviews/:id/feedback` | seeker / employer | view schedule, respond, update status, submit panelist feedback |
+| POST `/api/applications/:id/offers` · PATCH `/api/offers/:id` | employer / seeker | issue, withdraw, accept, or decline offers |
+| GET `/api/employer/companies`, `/jobs`, `/jobs/:id/applications` | employer/recruiter | dashboard + pipeline (`v_job_conversion` & `v_application_pipeline`) |
+| GET `/api/analytics/overview`, `/categories`, `/skills` | public | platform KPIs, category demand & skill demand (`v_gold_*`) |
+| GET `/api/analytics/employer`, `/employer/jobs/:id` | employer/recruiter | company hiring summary & per-job funnel (`v_gold_*`) |
 | GET `/api/analytics/seeker` | seeker | personal application funnel & match stats (`v_gold_seeker_activity`) |
-| GET/PUT `/api/profile` · PUT/DELETE `/api/profile/skills/:id` · POST/DELETE `/api/profile/educations`, `/experiences` · POST `/api/profile/resumes` | seeker | profile |
+| GET `/api/ai/status` · POST `/api/ai/chat` | guest / seeker / employer | role-aware Groq AI recruitment assistant (read-only DB views) |
+| GET/PUT `/api/profile` · skills · educations · experiences · certifications · languages · resumes (`POST`, `PATCH /:id/default`, `DELETE`) · preferences | seeker | full profile management |
 | GET/POST/DELETE `/api/saved` | seeker | bookmarks |
 | GET `/api/notifications` · PATCH `/:id/read` · POST `/read-all` | signed in | notifications |
-
-## Not built yet (phase 2)
-
-Scheduling interviews and panelist feedback, issuing/answering offers, subscriptions and payments,
-support tickets, admin screens, real file upload for résumés (only file metadata is stored today).
-The tables, triggers and rules for all of these already exist in the database.

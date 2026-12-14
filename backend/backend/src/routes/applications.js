@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { pool, query } = require('../db');
 const { authenticate, requireSeeker } = require('../middleware/auth');
 const { forbidden, notFound, need, toId, badRequest } = require('../utils/http');
+const { withPanel } = require('./hiring');
 
 /**
  * POST /api/applications  { job_id, resume_id?, cover_letter?, answers?: [{ question_id, answer }] }
@@ -31,7 +32,9 @@ router.post('/', authenticate, requireSeeker, async (req, res) => {
 router.get('/mine', authenticate, requireSeeker, async (req, res) => {
   const rows = await query(
     `SELECT a.application_id, a.applied_at, a.last_updated_at, s.status_name AS status, s.is_terminal,
-            j.job_id, j.job_title, c.company_name
+            j.job_id, j.job_title, c.company_name,
+            (SELECT COUNT(*) FROM Offers o WHERE o.application_id = a.application_id AND o.offer_status = 'PENDING') AS pending_offers,
+            (SELECT COUNT(*) FROM Interviews i WHERE i.application_id = a.application_id AND i.interview_status = 'SCHEDULED' AND i.scheduled_start > NOW()) AS upcoming_interviews
        FROM Applications a
        JOIN Application_Statuses s ON s.status_id = a.current_status_id
        JOIN Job_Postings j ON j.job_id = a.job_id
@@ -82,7 +85,9 @@ router.get('/:id', authenticate, async (req, res) => {
   ]);
   const [resume] = app.resume_id
     ? await query('SELECT resume_id, file_name, file_url FROM Resumes WHERE resume_id = ?', [app.resume_id]) : [];
-  const out = { application: { ...app, seeker_user_id: undefined }, resume: resume || null, history, answers, interviews, offers, documents };
+  // employers also see each interview's panel and the feedback that was submitted
+  const interviewsOut = isEmployer ? (await withPanel(interviews)).map((i) => ({ ...i, mine: i.panelists.find((p) => p.user_id === req.user.id) || null })) : interviews;
+  const out = { application: { ...app, seeker_user_id: undefined }, resume: resume || null, history, answers, interviews: interviewsOut, offers, documents };
   if (isEmployer) {
     const [candidate] = await query(
       `SELECT js.seeker_id, u.first_name, u.last_name, u.email, js.current_job_title, js.years_of_experience, js.professional_summary

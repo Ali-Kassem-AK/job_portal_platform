@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import StatusBadge from '../components/StatusBadge.jsx';
-import { shortDate } from '../format.js';
+import { InterviewsPanel, OffersPanel, dateTime } from '../components/HiringPanels.jsx';
 
 // Moves an employer may make (Appendix D). The database re-checks every one of them.
 const NEXT = {
@@ -12,7 +12,6 @@ const NEXT = {
   Interview: ['Offered', 'Rejected'],
   Offered: ['Hired', 'Rejected'],
 };
-const dateTime = (d) => (d ? new Date(d).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
 export default function ApplicationReview() {
   const { id } = useParams();
@@ -38,7 +37,9 @@ export default function ApplicationReview() {
 
   if (!d) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>;
   const { application: a, candidate: c } = d;
-  const actions = NEXT[a.status] || [];
+  // Interview and Offered are reached by scheduling an interview / issuing an offer (panels on the left).
+  const actions = (NEXT[a.status] || []).filter((x) => x !== 'Interview' && x !== 'Offered');
+  const hint = a.status === 'Shortlisted' ? 'Schedule an interview to move this candidate forward.' : a.status === 'Interview' ? 'Issue an offer to move this candidate forward.' : '';
 
   return (
     <div className="detail">
@@ -71,26 +72,17 @@ export default function ApplicationReview() {
           ))}
         </ul>
 
-        {d.interviews.length > 0 && (
-          <>
-            <h3>Interviews</h3>
-            <ul>{d.interviews.map((i) => <li key={i.interview_id}>{i.type_name} · {dateTime(i.scheduled_start)} · {i.interview_mode.replace('_', ' ').toLowerCase()} · {i.interview_status.toLowerCase()}</li>)}</ul>
-          </>
-        )}
-        {d.offers.length > 0 && (
-          <>
-            <h3>Offers</h3>
-            <ul>{d.offers.map((o) => <li key={o.offer_id}>{o.offered_salary ? `${o.currency_code} ${o.offered_salary.toLocaleString()}` : 'No salary'} · {o.employment_type.replace('_', ' ').toLowerCase()} · {o.offer_status.toLowerCase()} (issued {shortDate(o.offer_date)})</li>)}</ul>
-          </>
-        )}
+        <InterviewsPanel d={d} reload={load} />
+        <OffersPanel d={d} reload={load} />
       </div>
 
       <aside className="detail-side">
         <div className="card">
           <p className="muted small">Current status</p>
           <p><StatusBadge status={a.status} /></p>
+          {hint && <p className="muted small">{hint}</p>}
           {actions.length === 0 ? (
-            <p className="muted small">{['Hired', 'Rejected', 'Withdrawn'].includes(a.status) ? 'This application is closed.' : 'No further actions.'}</p>
+            <p className="muted small">{['Hired', 'Rejected', 'Withdrawn'].includes(a.status) ? 'This application is closed.' : hint ? '' : 'No further actions.'}</p>
           ) : (
             <>
               <label>Note (optional)

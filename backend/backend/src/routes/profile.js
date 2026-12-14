@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const { query, withTransaction } = require('../db');
 const { authenticate, requireSeeker } = require('../middleware/auth');
-const { need, toId, buildUpdate, badRequest } = require('../utils/http');
+const { need, toId, buildUpdate, badRequest, notFound } = require('../utils/http');
 
 router.use(authenticate, requireSeeker);
 
@@ -96,6 +96,67 @@ router.post('/resumes', async (req, res) => {
     return r.insertId;
   });
   res.status(201).json({ resume_id: id });
+});
+
+router.patch('/resumes/:id/default', async (req, res) => {
+  const id = toId(req.params.id);
+  await withTransaction(async (conn) => {
+    const [own] = await query('SELECT resume_id FROM Resumes WHERE resume_id = ? AND seeker_id = ?', [id, req.user.seekerId], conn);
+    if (!own) throw notFound('Resume not found');
+    await query('UPDATE Resumes SET is_default = 0 WHERE seeker_id = ?', [req.user.seekerId], conn);
+    await query('UPDATE Resumes SET is_default = 1 WHERE resume_id = ?', [id], conn);
+  });
+  res.json({ ok: true });
+});
+// A resume used by an application cannot be deleted (FK RESTRICT -> 409 from the error handler).
+router.delete('/resumes/:id', async (req, res) => {
+  await query('DELETE FROM Resumes WHERE resume_id = ? AND seeker_id = ?', [toId(req.params.id), req.user.seekerId]);
+  res.json({ ok: true });
+});
+
+// ----- Certifications -----
+router.post('/certifications', async (req, res) => {
+  const b = req.body || {};
+  need(b, ['certification_name', 'issuing_organization', 'issue_date']);
+  const r = await query(
+    `INSERT INTO Certifications (seeker_id, certification_name, issuing_organization, issue_date, expiry_date, credential_id, credential_url)
+     VALUES (?,?,?,?,?,?,?)`,
+    [req.user.seekerId, b.certification_name, b.issuing_organization, b.issue_date, b.expiry_date || null, b.credential_id || null, b.credential_url || null]);
+  res.status(201).json({ certification_id: r.insertId });
+});
+router.delete('/certifications/:id', async (req, res) => {
+  await query('DELETE FROM Certifications WHERE certification_id = ? AND seeker_id = ?', [toId(req.params.id), req.user.seekerId]);
+  res.json({ ok: true });
+});
+
+// ----- Languages (upsert / remove). Spec rule: is_native only with FLUENT proficiency. -----
+router.put('/languages/:languageId', async (req, res) => {
+  const b = req.body || {};
+  need(b, ['proficiency_level']);
+  await query(
+    `INSERT INTO Seeker_Languages (seeker_id, language_id, proficiency_level, is_native) VALUES (?,?,?,?)
+     ON DUPLICATE KEY UPDATE proficiency_level = VALUES(proficiency_level), is_native = VALUES(is_native)`,
+    [req.user.seekerId, toId(req.params.languageId, 'language id'), b.proficiency_level, b.is_native ? 1 : 0]);
+  res.json({ ok: true });
+});
+router.delete('/languages/:languageId', async (req, res) => {
+  await query('DELETE FROM Seeker_Languages WHERE seeker_id = ? AND language_id = ?', [req.user.seekerId, toId(req.params.languageId, 'language id')]);
+  res.json({ ok: true });
+});
+
+// ----- Job preferences (one row per seeker; upsert) -----
+router.put('/preferences', async (req, res) => {
+  const b = req.body || {};
+  const v = (k) => (b[k] === '' || b[k] === undefined ? null : b[k]);
+  await query(
+    `INSERT INTO Job_Preferences (seeker_id, preferred_job_type_id, preferred_category_id, preferred_min_salary, preferred_max_salary, currency_id, work_mode, willing_to_relocate)
+     VALUES (?,?,?,?,?,?,?,?)
+     ON DUPLICATE KEY UPDATE preferred_job_type_id = VALUES(preferred_job_type_id), preferred_category_id = VALUES(preferred_category_id),
+       preferred_min_salary = VALUES(preferred_min_salary), preferred_max_salary = VALUES(preferred_max_salary),
+       currency_id = VALUES(currency_id), work_mode = VALUES(work_mode), willing_to_relocate = VALUES(willing_to_relocate)`,
+    [req.user.seekerId, v('preferred_job_type_id'), v('preferred_category_id'), v('preferred_min_salary'), v('preferred_max_salary'),
+     v('currency_id'), v('work_mode'), b.willing_to_relocate ? 1 : 0]);
+  res.json({ ok: true });
 });
 
 module.exports = router;

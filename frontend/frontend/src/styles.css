@@ -37,6 +37,11 @@
   --st-withdrawn-bg: #ececec; --st-withdrawn-text: #666;
   --pub-closed-bg: #ececec; --pub-closed-text: #555;
   --pub-archived-bg: #ececec; --pub-archived-text: #888;
+  --ok-text: #17703b; --ok-bg: #dff5e6; --ok-border: #b9e3c8;
+  --feedback-bg: #f4f8ff;
+  --menu-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+  --bell-hover: #f6f8fc;
+  --bell-unread: #eef5ff;
 }
 
 [data-theme="dark"] {
@@ -78,6 +83,11 @@
   --st-withdrawn-bg: rgba(148, 163, 184, .16); --st-withdrawn-text: #94a3b8;
   --pub-closed-bg: rgba(148, 163, 184, .16); --pub-closed-text: #cbd5e1;
   --pub-archived-bg: rgba(148, 163, 184, .12); --pub-archived-text: #94a3b8;
+  --ok-text: #86efac; --ok-bg: rgba(74, 222, 128, .15); --ok-border: rgba(74, 222, 128, .35);
+  --feedback-bg: rgba(76, 142, 247, .12);
+  --menu-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+  --bell-hover: #1f293b;
+  --bell-unread: rgba(76, 142, 247, .16);
 }
 
 * { box-sizing: border-box; }
@@ -282,3 +292,37 @@ label.check input { width: auto; margin: 0; }
 .chat-form input { flex: 1; margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: .9rem; background: var(--input-bg); color: var(--text); }
 .chat-form input:focus { outline: 2px solid var(--focus-ring); border-color: var(--primary); }
 .chat-form .btn { padding: 8px 14px; font-size: .88rem; }
+
+/* ---- Profile page ---- */
+.profile { max-width: 820px; margin: 0 auto; display: grid; gap: 16px; }
+.profile-section h3 { margin-top: 0; }
+.entry { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.subform { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+.grow { flex: 1; }
+.check { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
+.check input { width: auto; }
+.ok-msg { color: var(--ok-text); background: var(--ok-bg); border: 1px solid var(--ok-border); padding: 8px 12px; border-radius: 8px; }
+form textarea { display: block; width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: var(--input-bg); color: var(--text); resize: vertical; }
+form textarea:focus { outline: 2px solid var(--focus-ring); border-color: var(--primary); }
+.inline label.check { flex: 0 0 auto; margin: 0; }
+
+/* ---- Interviews & offers ---- */
+.entry-block { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.panel-list { list-style: none; margin: 0 0 8px; padding-left: 14px; }
+.panel-list li { margin: 4px 0; }
+.feedback { background: var(--feedback-bg); border-radius: 8px; padding: 6px 10px; margin-top: 4px; }
+
+/* ---- Notification bell ---- */
+.bell { position: relative; }
+.bell-btn { position: relative; background: transparent; border: 0; cursor: pointer; color: var(--text); padding: 6px; border-radius: 8px; display: flex; }
+.bell-btn:hover { background: var(--surface-subtle); }
+.bell-count { position: absolute; top: 0; right: 0; background: var(--danger); color: #fff; border-radius: 999px; font-size: .68rem; font-weight: 700; min-width: 17px; height: 17px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.bell-menu { position: absolute; right: 0; top: 42px; width: 340px; max-width: calc(100vw - 24px); background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--menu-shadow); z-index: 20; }
+.bell-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.bell-list { max-height: 380px; overflow-y: auto; }
+.bell-item { display: block; width: 100%; text-align: left; background: transparent; color: var(--text); border: 0; border-bottom: 1px solid var(--border); padding: 10px 14px; cursor: pointer; font: inherit; }
+.bell-item:hover { background: var(--bell-hover); }
+.bell-item.unread { background: var(--bell-unread); }
+.bell-title { display: block; font-weight: 600; font-size: .92rem; color: var(--text); }
+.bell-body { display: block; font-size: .85rem; color: var(--muted); margin: 2px 0; }
+.bell-empty { padding: 14px; margin: 0; }

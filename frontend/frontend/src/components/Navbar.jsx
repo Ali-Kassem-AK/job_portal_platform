@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
+import NotificationBell from './NotificationBell.jsx';
 
 const THEME_KEY = 'jobportal-theme';
 
@@ -51,12 +52,15 @@ export default function Navbar() {
           <NavLink to="/jobs">Jobs</NavLink>
           {isSeeker && <NavLink to="/applications">My applications</NavLink>}
           {isSeeker && <NavLink to="/saved">Saved</NavLink>}
+          {(isSeeker || isEmployer) && <NavLink to="/interviews">Interviews</NavLink>}
+          {isSeeker && <NavLink to="/profile">My profile</NavLink>}
           {isEmployer && <NavLink to="/employer" end>Dashboard</NavLink>}
           {isEmployer && <NavLink to="/employer/jobs/new">Post a job</NavLink>}
         </nav>
         <div className="nav-right">
           {user ? (
             <>
+              <NotificationBell />
               <span className="who">
                 {user.firstName} <small>{isEmployer ? 'Employer' : isSeeker ? 'Job seeker' : 'User'}</small>
               </span>

@@ -1,16 +1,17 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { query } = require('./db');
 const { errorHandler } = require('./utils/http');
 
 const app = express();
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '1mb' }));
 
+// Health check (also verifies DB connectivity)
+const { query } = require('./db');
 app.get('/api/health', async (_req, res) => {
-  const [{ ok }] = await query('SELECT 1 AS ok');
-  res.json({ status: 'up', database: ok === 1 ? 'connected' : 'error' });
+  await query('SELECT 1');
+  res.json({ ok: true });
 });
 
 app.use('/api/auth', require('./routes/auth'));
@@ -23,6 +24,7 @@ app.use('/api/saved', require('./routes/saved'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/ai', require('./routes/ai'));
+app.use('/api', require('./routes/hiring'));
 
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));
 app.use(errorHandler);

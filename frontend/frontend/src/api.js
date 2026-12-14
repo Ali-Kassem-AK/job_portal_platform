@@ -17,6 +17,11 @@ export async function api(path, { method = 'GET', body } = {}) {
   let data = null;
   try { data = await res.json(); } catch { /* empty response */ }
   if (!res.ok) {
+    // The session ended (logout elsewhere, expiry, or the API was restarted): clear it and tell the app.
+    if (res.status === 401 && token && !path.startsWith('/auth/login')) {
+      setToken(null);
+      window.dispatchEvent(new Event('auth-expired'));
+    }
     const err = new Error(data?.error || `Request failed (${res.status})`);
     err.status = res.status;
     throw err;

@@ -15,10 +15,11 @@ export default function MyApplications() {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  async function withdraw(a) {
-    if (!window.confirm(`Withdraw your application for "${a.job_title}"? This cannot be undone.`)) return;
+  async function withdraw(id) {
+    if (!confirm('Withdraw this application? This cannot be undone.')) return;
+    setError('');
     try {
-      await api(`/applications/${a.application_id}/withdraw`, { method: 'POST', body: {} });
+      await api(`/applications/${id}/withdraw`, { method: 'POST' });
       load();
     } catch (e) { setError(e.message); }
   }
@@ -69,13 +70,17 @@ export default function MyApplications() {
         {apps?.map((a) => (
           <div key={a.application_id} className="card row-card">
             <div>
-              <h3><Link to={`/jobs/${a.job_id}`}>{a.job_title}</Link></h3>
+              <h3><Link to={`/applications/${a.application_id}`}>{a.job_title}</Link></h3>
               <p className="company">{a.company_name}</p>
+              {a.pending_offers > 0 && <p><span className="badge status-offered">Offer waiting for your answer</span></p>}
+              {a.upcoming_interviews > 0 && <p><span className="badge status-interview">Upcoming interview</span></p>}
               <p className="muted small">Applied {shortDate(a.applied_at)} · last update {shortDate(a.last_updated_at)}</p>
             </div>
             <div className="right">
               <StatusBadge status={a.status} />
-              {!a.is_terminal && <button className="btn btn-outline" onClick={() => withdraw(a)}>Withdraw</button>}
+              {!a.is_terminal && (
+                <button className="btn btn-outline" onClick={() => withdraw(a.application_id)}>Withdraw</button>
+              )}
             </div>
           </div>
         ))}

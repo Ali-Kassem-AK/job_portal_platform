@@ -7,7 +7,10 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "reset-passwords": "node scripts/reset-passwords.js",
-    "test": "node tests/smoke.js"
+    "test": "node tests/smoke.js",
+    "test:profile": "node tests/profile.js",
+    "test:hiring": "node tests/hiring.js",
+    "test:startup": "node tests/startup.js"
   },
   "license": "ISC",
   "dependencies": {
