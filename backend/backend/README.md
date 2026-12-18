@@ -17,6 +17,8 @@ Database errors raised by those rules (`SIGNAL SQLSTATE '45000'`) are returned t
    - `npm run test:profile` (seeker profile, resumes, certifications, languages, preferences)
    - `npm run test:hiring` (interviews, panelist feedback, offers)
    - `npm run test:startup` (session revocation on startup)
+   - `npm run test:support` (support tickets, agent queue, internal notes, status lifecycle)
+   - `npm run test:billing` (plans, subscribe/change/renew/cancel, failed payments, refunds, job quota)
 
 Sample logins (password `Password123!` after step 4):
 
@@ -61,5 +63,7 @@ Sessions last `SESSION_DAYS` (default 7). When `REVOKE_SESSIONS_ON_START=true`, 
 | GET `/api/analytics/seeker` | seeker | personal application funnel & match stats (`v_gold_seeker_activity`) |
 | GET `/api/ai/status` · POST `/api/ai/chat` | guest / seeker / employer | role-aware Groq AI recruitment assistant (read-only DB views) |
 | GET/PUT `/api/profile` · skills · educations · experiences · certifications · languages · resumes (`POST`, `PATCH /:id/default`, `DELETE`) · preferences | seeker | full profile management |
+| GET/POST `/api/support/tickets` · GET `/tickets/:id` · POST `/tickets/:id/messages` · PATCH `/tickets/:id` · GET `/my-payments` (under `/api/support`) | signed in; Support Agents also get `?scope=queue` and internal notes | support tickets: customer conversation, agent queue, status/priority/assignment |
+| GET `/api/billing/plans` (public) · GET `/api/billing/me` · POST `/api/billing/subscribe` · POST `/api/billing/subscriptions/:id/renew` · `/cancel` · PATCH `/subscriptions/:id` · POST `/api/billing/payments/:id/refund` | signed in; refunds: Support Agent / Admin | plans, subscribe or change plan, renew, cancel, auto-renew, payment history, refunds (simulated DemoPay gateway, no card data) |
 | GET/POST/DELETE `/api/saved` | seeker | bookmarks |
 | GET `/api/notifications` · PATCH `/:id/read` · POST `/read-all` | signed in | notifications |

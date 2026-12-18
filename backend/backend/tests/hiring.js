@@ -19,7 +19,8 @@ const PW = 'Password123!';
        JOIN Users mu ON mu.user_id=cm.user_id
        LEFT JOIN Company_Members cm2 ON cm2.company_id=j.company_id AND cm2.membership_status='ACTIVE' AND cm2.user_id<>cm.user_id
        LEFT JOIN Users mu2 ON mu2.user_id=cm2.user_id
-      WHERE NOT EXISTS (SELECT 1 FROM Applications a WHERE a.seeker_id=js.seeker_id AND a.job_id=j.job_id)
+      WHERE u.account_status='ACTIVE' AND mu.account_status='ACTIVE'
+        AND NOT EXISTS (SELECT 1 FROM Applications a WHERE a.seeker_id=js.seeker_id AND a.job_id=j.job_id)
         AND NOT EXISTS (SELECT 1 FROM Job_Questions q WHERE q.job_id=j.job_id AND q.is_required=1)
         AND NOT EXISTS (SELECT 1 FROM Users x JOIN Job_Postings jj ON jj.posted_by_user_id=x.user_id WHERE 0)
       ORDER BY (mu2.email IS NULL), js.seeker_id DESC, j.job_id LIMIT 1`);

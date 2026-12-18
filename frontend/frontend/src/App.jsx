@@ -16,6 +16,9 @@ import EmployerDashboard from './pages/EmployerDashboard.jsx';
 import PostJob from './pages/PostJob.jsx';
 import JobApplicants from './pages/JobApplicants.jsx';
 import ApplicationReview from './pages/ApplicationReview.jsx';
+import Support from './pages/Support.jsx';
+import Billing from './pages/Billing.jsx';
+import SupportTicket from './pages/SupportTicket.jsx';
 
 export default function App() {
   return (
@@ -35,6 +38,9 @@ export default function App() {
           <Route path="/employer/jobs/new" element={<ProtectedRoute role="employer"><PostJob /></ProtectedRoute>} />
           <Route path="/employer/jobs/:id/applications" element={<ProtectedRoute role="employer"><JobApplicants /></ProtectedRoute>} />
           <Route path="/employer/applications/:id" element={<ProtectedRoute role="employer"><ApplicationReview /></ProtectedRoute>} />
+          <Route path="/billing" element={<ProtectedRoute><Billing /></ProtectedRoute>} />
+          <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+          <Route path="/support/:id" element={<ProtectedRoute><SupportTicket /></ProtectedRoute>} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="*" element={<p className="muted">Page not found.</p>} />

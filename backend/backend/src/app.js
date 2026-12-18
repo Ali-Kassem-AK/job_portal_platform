@@ -10,8 +10,8 @@ app.use(express.json({ limit: '1mb' }));
 // Health check (also verifies DB connectivity)
 const { query } = require('./db');
 app.get('/api/health', async (_req, res) => {
-  await query('SELECT 1');
-  res.json({ ok: true });
+  const [{ ok }] = await query('SELECT 1 AS ok');
+  res.json({ status: 'up', database: ok === 1 ? 'connected' : 'error' });
 });
 
 app.use('/api/auth', require('./routes/auth'));
@@ -24,6 +24,8 @@ app.use('/api/saved', require('./routes/saved'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/analytics', require('./routes/analytics'));
 app.use('/api/ai', require('./routes/ai'));
+app.use('/api/support', require('./routes/support'));
+app.use('/api/billing', require('./routes/billing'));
 app.use('/api', require('./routes/hiring'));
 
 app.use((_req, res) => res.status(404).json({ error: 'Route not found' }));

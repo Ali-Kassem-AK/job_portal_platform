@@ -36,6 +36,8 @@ export default function NotificationBell() {
   // Where a notification leads (the database stores no link, so it depends on type and role).
   function target(n) {
     if (n.notification_type === 'INTERVIEW') return '/interviews';
+    if (n.notification_type === 'SUPPORT') return '/support';
+    if (n.notification_type === 'SUBSCRIPTION') return '/billing';
     if (n.notification_type === 'APPLICATION' || n.notification_type === 'OFFER') return isSeeker ? '/applications' : '/employer';
     return null;
   }

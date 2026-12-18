@@ -10,7 +10,9 @@
     "test": "node tests/smoke.js",
     "test:profile": "node tests/profile.js",
     "test:hiring": "node tests/hiring.js",
-    "test:startup": "node tests/startup.js"
+    "test:startup": "node tests/startup.js",
+    "test:support": "node tests/support.js",
+    "test:billing": "node tests/billing.js"
   },
   "license": "ISC",
   "dependencies": {

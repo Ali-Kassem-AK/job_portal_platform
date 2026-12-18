@@ -326,3 +326,19 @@ form textarea:focus { outline: 2px solid var(--focus-ring); border-color: var(--
 .bell-title { display: block; font-weight: 600; font-size: .92rem; color: var(--text); }
 .bell-body { display: block; font-size: .85rem; color: var(--muted); margin: 2px 0; }
 .bell-empty { padding: 14px; margin: 0; }
+
+/* ---- Support tickets ---- */
+.chat { display: grid; gap: 12px; }
+.bubble { max-width: 86%; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-subtle, transparent); }
+.bubble.customer { justify-self: start; }
+.bubble.agent { justify-self: end; background: var(--primary-soft); }
+.bubble.internal { border-style: dashed; opacity: .9; }
+.bubble-head { margin-bottom: 4px; font-size: .9rem; }
+
+/* ---- Plans & billing ---- */
+.plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }
+.plan { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: grid; gap: 6px; align-content: start; }
+.plan-current { border-color: var(--primary); background: var(--primary-soft); }
+.plan-price { font-size: 1.15rem; font-weight: 700; }
+.meter { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.meter-fill { height: 100%; background: var(--primary); }
