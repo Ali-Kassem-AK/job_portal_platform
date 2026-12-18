@@ -52,6 +52,8 @@ export function AuthProvider({ children }) {
     isSeeker: !!user?.seekerId,
     isEmployer: !!user?.companyIds?.length,
     isAgent: !!user?.roles?.includes('Support Agent'),
+    isAdmin: !!user?.roles?.includes('Admin'),
+    isRecruiter: !!user?.roles?.includes('Recruiter'),
     login,
     register,
     logout,

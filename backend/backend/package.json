@@ -12,7 +12,11 @@
     "test:hiring": "node tests/hiring.js",
     "test:startup": "node tests/startup.js",
     "test:support": "node tests/support.js",
-    "test:billing": "node tests/billing.js"
+    "test:billing": "node tests/billing.js",
+    "test:admin": "node tests/admin.js",
+    "test:company": "node tests/company.js",
+    "test:extras": "node tests/extras.js",
+    "docs": "node scripts/generate-docs.js"
   },
   "license": "ISC",
   "dependencies": {

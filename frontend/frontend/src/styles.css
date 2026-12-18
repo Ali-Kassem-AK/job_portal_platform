@@ -342,3 +342,17 @@ form textarea:focus { outline: 2px solid var(--focus-ring); border-color: var(--
 .plan-price { font-size: 1.15rem; font-weight: 700; }
 .meter { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
 .meter-fill { height: 100%; background: var(--primary); }
+
+/* ---- Matches, tables, admin ---- */
+.match-score { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+.mbar { display: grid; grid-template-columns: 90px 1fr 44px; gap: 10px; align-items: center; margin: 4px 0; }
+.table-wrap { overflow-x: auto; }
+table.table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table.table th { text-align: left; font-weight: 600; color: var(--text-muted, #667); padding: 8px 10px; border-bottom: 2px solid var(--border); white-space: nowrap; }
+table.table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.stat { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+.stat strong { display: block; font-size: 1.6rem; }
+.stat ul { list-style: none; margin: 6px 0 0; padding: 0; font-size: .85rem; }
+.stat li { display: flex; justify-content: space-between; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 6px; }

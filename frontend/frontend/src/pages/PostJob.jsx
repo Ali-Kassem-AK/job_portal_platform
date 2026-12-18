@@ -18,6 +18,7 @@ export default function PostJob() {
   const [questions, setQuestions] = useState([]); // [{ question_text, question_type, is_required }]
   const [intern, setIntern] = useState({ duration_weeks: 12, is_paid: true, monthly_stipend: '', stipend_currency_id: '', academic_credit_available: false, requires_university_enrollment: false, may_convert_to_full_time: false });
   const [vol, setVol] = useState({ cause_area: '', hours_per_week: 5, duration_weeks: 8, expenses_covered: false, provides_certificate: false });
+  const [requirements, setRequirements] = useState([]); // [{ requirement_text, requirement_type, is_mandatory }]
   const [skillPick, setSkillPick] = useState('');
   const [cityPick, setCityPick] = useState('');
   const [error, setError] = useState('');
@@ -47,6 +48,7 @@ export default function PostJob() {
     if (!noSalary && (f.minimum_salary || f.maximum_salary) && !f.currency_id) return setError('Choose a currency for the salary.');
     if (isIntern && intern.is_paid && (!intern.monthly_stipend || !intern.stipend_currency_id)) return setError('Enter the monthly stipend and its currency, or mark the internship as unpaid.');
     if (isVol && !vol.cause_area.trim()) return setError('Enter the cause area for the volunteering role.');
+    if (requirements.some((q) => !q.requirement_text.trim())) return setError('Every requirement needs text (or remove it).');
     if (questions.some((q) => !q.question_text.trim())) return setError('Every screening question needs text (or remove it).');
 
     const body = {
@@ -59,6 +61,7 @@ export default function PostJob() {
       skills: skills.map((s) => ({ skill_id: s.skill_id, is_required: s.is_required, importance_weight: s.is_required ? 4 : 2 })),
       locations: cities.map((id) => ({ city_id: id, location_type: f.work_mode })),
       benefit_ids: benefits,
+      requirements,
       questions,
     };
     if (!noSalary && (f.minimum_salary || f.maximum_salary)) {
@@ -214,6 +217,22 @@ export default function PostJob() {
               </label>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Requirements</legend>
+          <p className="muted small">Education, certificates, legal conditions and other requirements that are not skills.</p>
+          {requirements.map((q, i) => (
+            <div key={i} className="q-row">
+              <input placeholder="e.g. Bachelor's degree in Computer Science" value={q.requirement_text} onChange={(e) => setRequirements(requirements.map((x, j) => j === i ? { ...x, requirement_text: e.target.value } : x))} />
+              <select value={q.requirement_type} onChange={(e) => setRequirements(requirements.map((x, j) => j === i ? { ...x, requirement_type: e.target.value } : x))}>
+                {['EDUCATION', 'EXPERIENCE', 'CERTIFICATION', 'LEGAL', 'OTHER'].map((t) => <option key={t} value={t}>{t[0] + t.slice(1).toLowerCase()}</option>)}
+              </select>
+              <label className="check"><input type="checkbox" checked={q.is_mandatory} onChange={(e) => setRequirements(requirements.map((x, j) => j === i ? { ...x, is_mandatory: e.target.checked } : x))} /> Mandatory</label>
+              <button type="button" className="tag-btn" onClick={() => setRequirements(requirements.filter((_, j) => j !== i))}>×</button>
+            </div>
+          ))}
+          <button type="button" className="btn btn-outline" onClick={() => setRequirements([...requirements, { requirement_text: '', requirement_type: 'EDUCATION', is_mandatory: true }])}>+ Add requirement</button>
         </fieldset>
 
         <fieldset>

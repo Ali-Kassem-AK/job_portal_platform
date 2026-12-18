@@ -19,6 +19,9 @@ Database errors raised by those rules (`SIGNAL SQLSTATE '45000'`) are returned t
    - `npm run test:startup` (session revocation on startup)
    - `npm run test:support` (support tickets, agent queue, internal notes, status lifecycle)
    - `npm run test:billing` (plans, subscribe/change/renew/cancel, failed payments, refunds, job quota)
+   - `npm run test:admin`, `npm run test:company`, `npm run test:extras` (admin console, company management, matching/recruiter/documents)
+
+The full endpoint list is generated from the code: run `npm run docs` and read `docs/04_API_REFERENCE.md`.
 
 Sample logins (password `Password123!` after step 4):
 

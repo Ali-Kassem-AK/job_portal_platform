@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const { pool, query } = require('../db');
 const { authenticate, requireSeeker } = require('../middleware/auth');
-const { forbidden, notFound, need, toId, badRequest } = require('../utils/http');
+const { forbidden, notFound, need, toId, badRequest, HttpError } = require('../utils/http');
 const { withPanel } = require('./hiring');
 
 /**
@@ -81,7 +81,7 @@ router.get('/:id', authenticate, async (req, res) => {
                   o.expiry_date, o.offer_status, o.terms_summary
              FROM Offers o LEFT JOIN Currencies cur ON cur.currency_id = o.currency_id
             WHERE o.application_id = ? ORDER BY o.offer_id`, [id]),
-    query('SELECT document_type, file_name, file_url, uploaded_at FROM Application_Documents WHERE application_id = ?', [id]),
+    query('SELECT application_document_id, document_type, file_name, file_url, uploaded_at FROM Application_Documents WHERE application_id = ?', [id]),
   ]);
   const [resume] = app.resume_id
     ? await query('SELECT resume_id, file_name, file_url FROM Resumes WHERE resume_id = ?', [app.resume_id]) : [];
@@ -127,6 +127,30 @@ router.post('/:id/withdraw', authenticate, requireSeeker, async (req, res) => {
   if (!isApplicant) throw badRequest('Only the applicant can withdraw');
   await query('CALL sp_change_application_status(?, ?, ?, ?)',
     [app.application_id, 'Withdrawn', req.user.id, req.body?.note || 'Withdrawn by candidate']);
+  res.json({ ok: true });
+});
+
+/**
+ * POST /api/applications/:id/documents { document_type, file_name, file_url } - the candidate adds a supporting document (link).
+ * The main CV is Applications.resume_id and is not added here.
+ */
+router.post('/:id/documents', authenticate, requireSeeker, async (req, res) => {
+  const id = toId(req.params.id, 'application id');
+  const b = req.body || {};
+  need(b, ['document_type', 'file_name', 'file_url']);
+  const [a] = await query(
+    `SELECT a.seeker_id, s.is_terminal FROM Applications a JOIN Application_Statuses s ON s.status_id = a.current_status_id WHERE a.application_id = ?`, [id]);
+  if (!a || a.seeker_id !== req.user.seekerId) throw notFound('Application not found');
+  if (a.is_terminal) throw new HttpError(422, 'This application is closed');
+  const r = await query('INSERT INTO Application_Documents (application_id, document_type, file_name, file_url) VALUES (?,?,?,?)',
+    [id, b.document_type, String(b.file_name).trim(), String(b.file_url).trim()]);
+  res.status(201).json({ application_document_id: r.insertId });
+});
+router.delete('/:id/documents/:docId', authenticate, requireSeeker, async (req, res) => {
+  const r = await query(
+    `DELETE d FROM Application_Documents d JOIN Applications a ON a.application_id = d.application_id
+      WHERE d.application_document_id = ? AND d.application_id = ? AND a.seeker_id = ?`, [toId(req.params.docId), toId(req.params.id), req.user.seekerId]);
+  if (!r.affectedRows) throw notFound('Document not found');
   res.json({ ok: true });
 });
 

@@ -72,6 +72,12 @@ export default function ApplicationReview() {
           ))}
         </ul>
 
+        {d.documents.length > 0 && (
+          <>
+            <h3>Supporting documents</h3>
+            <ul className="panel-list">{d.documents.map((x) => <li key={x.application_document_id}><a href={x.file_url} target="_blank" rel="noreferrer">{x.file_name}</a> <span className="muted small">· {x.document_type.replace('_', ' ').toLowerCase()}</span></li>)}</ul>
+          </>
+        )}
         <InterviewsPanel d={d} reload={load} />
         <OffersPanel d={d} reload={load} />
       </div>

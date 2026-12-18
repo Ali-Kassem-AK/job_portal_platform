@@ -105,6 +105,7 @@ router.get('/:id', optionalAuth, async (req, res) => {
  *       experience_level_id?, minimum_salary?, maximum_salary?, currency_id?, number_of_openings?,
  *       minimum_experience_years?, maximum_experience_years?, application_deadline?,
  *       skills?: [{ skill_id, is_required?, minimum_proficiency?, importance_weight? }],
+ *       requirements?: [{ requirement_text, requirement_type?, is_mandatory? }],
  *       locations?: [{ city_id, location_type, address_text? }], benefit_ids?: [], questions?: [{ question_text, question_type, is_required? }],
  *       internship?: { duration_weeks, is_paid, monthly_stipend?, stipend_currency_id?, academic_credit_available?, requires_university_enrollment?, may_convert_to_full_time? }  (job type Internship only)
  *       volunteer?: { cause_area, hours_per_week, duration_weeks, expenses_covered?, provides_certificate? }  (job type Volunteering only)
@@ -131,6 +132,11 @@ router.post('/', authenticate, requireEmployer, async (req, res) => {
     for (const s of b.skills || []) {
       await query('INSERT INTO Job_Skills (job_id, skill_id, is_required, minimum_proficiency, importance_weight) VALUES (?,?,?,?,?)',
         [id, s.skill_id, s.is_required ?? true, s.minimum_proficiency || null, s.importance_weight ?? 1], conn);
+    }
+    for (const rq of b.requirements || []) {
+      if (!String(rq.requirement_text || '').trim()) continue;
+      await query('INSERT INTO Job_Requirements (job_id, requirement_text, requirement_type, is_mandatory) VALUES (?,?,?,?)',
+        [id, String(rq.requirement_text).trim(), rq.requirement_type || 'OTHER', rq.is_mandatory ?? true], conn);
     }
     for (const l of b.locations || []) {
       await query('INSERT INTO Job_Locations (job_id, city_id, location_type, address_text) VALUES (?,?,?,?)',

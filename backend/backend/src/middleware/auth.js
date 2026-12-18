@@ -86,4 +86,9 @@ const requireEmployer = (req, _res, next) => {
   next();
 };
 
-module.exports = { createSession, authenticate, optionalAuth, requireSeeker, requireEmployer, sha256 };
+const requireAdmin = (req, _res, next) => {
+  if (!req.user?.roles.includes('Admin')) throw forbidden('Administrator access is required');
+  next();
+};
+
+module.exports = { createSession, authenticate, optionalAuth, requireSeeker, requireEmployer, requireAdmin, sha256 };

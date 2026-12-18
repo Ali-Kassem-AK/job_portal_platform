@@ -9,6 +9,48 @@ const tidy = (s) => cap(s.replace(/_/g, ' '));
 const mode = (m) => ({ IN_PERSON: 'In person', VIDEO: 'Video call', PHONE: 'Phone' }[m] || m);
 
 /** Seeker view of one application: timeline, interviews and offers (accept / decline). */
+const DOC_TYPES = ['PORTFOLIO', 'CERTIFICATE', 'COVER_LETTER', 'ID_DOCUMENT', 'OTHER'];
+
+/** Supporting documents of one application (links; the main CV is chosen when applying). */
+function Documents({ d, reload, applicationId }) {
+  const empty = { document_type: 'PORTFOLIO', file_name: '', file_url: '' };
+  const [f, setF] = useState(empty);
+  const [error, setError] = useState('');
+  const closed = ['Hired', 'Rejected', 'Withdrawn'].includes(d.application.status);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  async function add(e) {
+    e.preventDefault(); setError('');
+    try { await api(`/applications/${applicationId}/documents`, { method: 'POST', body: f }); setF(empty); reload(); } catch (err) { setError(err.message); }
+  }
+  async function remove(id) {
+    setError('');
+    try { await api(`/applications/${applicationId}/documents/${id}`, { method: 'DELETE' }); reload(); } catch (err) { setError(err.message); }
+  }
+  return (
+    <section className="card">
+      <h3>Supporting documents</h3>
+      {d.documents.length === 0 && <p className="muted small">No documents added.</p>}
+      {d.documents.map((x) => (
+        <div key={x.application_document_id} className="entry">
+          <div><a href={x.file_url} target="_blank" rel="noreferrer">{x.file_name}</a> <span className="tag">{tidy(x.document_type)}</span><div className="muted small">Added {shortDate(x.uploaded_at)}</div></div>
+          {!closed && <button className="btn btn-outline" onClick={() => remove(x.application_document_id)}>Remove</button>}
+        </div>
+      ))}
+      {!closed && (
+        <form className="subform" onSubmit={add}>
+          <div className="row">
+            <label>Type<select value={f.document_type} onChange={set('document_type')}>{DOC_TYPES.map((t) => <option key={t} value={t}>{tidy(t)}</option>)}</select></label>
+            <label className="grow">Name<input value={f.file_name} onChange={set('file_name')} placeholder="portfolio.pdf" required /></label>
+          </div>
+          <label>Link to the file<input value={f.file_url} onChange={set('file_url')} placeholder="https://…" required /></label>
+          {error && <p className="error">{error}</p>}
+          <button className="btn">Add document</button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export default function ApplicationDetail() {
   const { id } = useParams();
   const [d, setD] = useState(null);
@@ -66,6 +108,8 @@ export default function ApplicationDetail() {
           </div>
         ))}
       </section>
+
+      <Documents d={d} reload={load} applicationId={id} />
 
       <section className="card">
         <h3>Timeline</h3>

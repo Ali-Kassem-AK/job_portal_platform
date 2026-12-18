@@ -14,7 +14,7 @@ function getInitialTheme() {
 }
 
 export default function Navbar() {
-  const { user, isSeeker, isEmployer, isAgent, logout } = useAuth();
+  const { user, isSeeker, isEmployer, isAgent, isAdmin, isRecruiter, logout } = useAuth();
   const navigate = useNavigate();
   const [theme, setTheme] = useState(getInitialTheme);
 
@@ -53,9 +53,13 @@ export default function Navbar() {
           {isSeeker && <NavLink to="/applications">My applications</NavLink>}
           {isSeeker && <NavLink to="/saved">Saved</NavLink>}
           {(isSeeker || isEmployer) && <NavLink to="/interviews">Interviews</NavLink>}
+          {isSeeker && <NavLink to="/matches">Matches</NavLink>}
           {isSeeker && <NavLink to="/profile">My profile</NavLink>}
           {isEmployer && <NavLink to="/employer" end>Dashboard</NavLink>}
           {isEmployer && <NavLink to="/employer/jobs/new">Post a job</NavLink>}
+          {isEmployer && <NavLink to="/company">Company</NavLink>}
+          {isRecruiter && <NavLink to="/recruiter">Recruiter</NavLink>}
+          {isAdmin && <NavLink to="/admin">Admin</NavLink>}
           {(isSeeker || isEmployer) && <NavLink to="/billing">Billing</NavLink>}
           {user && <NavLink to="/support">Support</NavLink>}
         </nav>
@@ -64,7 +68,7 @@ export default function Navbar() {
             <>
               <NotificationBell />
               <span className="who">
-                {user.firstName} <small>{isAgent ? 'Support agent' : isEmployer ? 'Employer' : isSeeker ? 'Job seeker' : 'User'}</small>
+                {user.firstName} <small>{isAdmin ? 'Admin' : isAgent ? 'Support agent' : isEmployer ? 'Employer' : isSeeker ? 'Job seeker' : 'User'}</small>
               </span>
               <button className="btn btn-outline" onClick={handleLogout}>Log out</button>
             </>

@@ -8,6 +8,8 @@ A full-stack recruitment and job-search platform built with **MySQL 8.0**, **Nod
 - **Job Seeker Workflows**: Browse/filter open jobs, apply with screening questions, save jobs, manage full profile (skills, experiences, educations, certifications, languages, resumes & default resume, job preferences), track application details/offers/interviews, and view personal funnel analytics.
 - **Employer & Recruiter Workflows**: Post jobs (full-time, part-time, contract, internship, volunteering), manage pipelines, schedule interviews with panelists, record panelist feedback, issue/withdraw offers, and track company & per-job conversion analytics.
 - **Real-Time UX & Security**: Navbar notification bell with unread counts, automatic session expiry handling (`auth-expired`), optional startup session revocation (`REVOKE_SESSIONS_ON_START`), and a persistent top-right Light/Dark mode toggle.
+- **Company, Recruiter & Admin Tools**: company profile with offices, departments and team; recruiter page with agencies and client links; an admin console (statistics, users and roles, permission matrix, company verification, job moderation, payments and refunds, and an editor for 18 reference tables).
+- **Subscriptions, Payments & Support**: seeker and employer plans with a job quota, simulated payments (change, renew, cancel, refund), support tickets with an agent queue and internal notes, and rule-based job matching.
 - **Role-Aware AI Assistant (`JobPortal AI`)**: Floating chatbox powered by Groq (`qwen/qwen3.8-27b`) querying live read-only database views for guests, seekers, and employers.
 
 ## Project Structure
@@ -20,10 +22,10 @@ job_portal_platform/
 │   ├── job_portal_Final.sql      # Full schema, triggers, procedures, seed data & all 10 views
 │   └── gold_views.sql            # Standalone Gold Views script (for existing DB upgrades)
 ├── backend/
-│   └── backend/                  # Express 5 API + MySQL2 + Hiring + Analytics + Groq AI + 4 test suites
+│   └── backend/                  # Express 5 API (18 route files, 105 endpoints) + 9 test suites (289 checks)
 ├── frontend/
 │   └── frontend/                 # React 19 + React Router 7 + Vite 8 web app
-└── docs/                         # ERD, relational mapping, normalization & DB specification PDFs
+└── docs/                         # Documentation (setup, architecture, user guide, API, testing, security, report outline) + design PDFs (ERD, relational mapping, normalization, specification)
 ```
 
 ## Prerequisites
@@ -62,14 +64,24 @@ npm run test:hiring
 npm run test:startup
 npm run test:support
 npm run test:billing
+npm run test:admin
+npm run test:company
+npm run test:extras
 ```
+
+All 9 suites (289 checks) pass on a freshly loaded `database/job_portal_Final.sql`. `npm run docs` regenerates the API reference and the database coverage document.
+
+## Documentation
+
+See [`docs/README.md`](docs/README.md): setup, architecture, user guide, API reference, database coverage, testing, security, report outline, demo script and design decisions.
 
 ## Demo Accounts (Password: `Password123!` after `npm run reset-passwords`)
 
 | Role | Email |
 |---|---|
-| **Job Seeker** | `youssef.ibrahim@mail.example.com` |
+| **Job Seeker** | `aya.mahmoud@mail.example.com` (also `youssef.ibrahim@…`, `mostafa.ahmed@…`) |
 | **Employer (NileStack)** | `dina.mansour@nilestack.example.com` |
+| **Employer + recruiter (PayBridge)** | `rana.tewfik@paybridge.example.com` |
 | **Recruiter (NileStack)** | `bassem.lotfy@nilestack.example.com` |
 | **Support Agent** | `tarek.hassan@jobportal.example.com` |
 | **Admin** | `karim.elsayed@jobportal.example.com` |
