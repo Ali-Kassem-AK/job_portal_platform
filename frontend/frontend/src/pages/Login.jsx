@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext.jsx';
+import { canOpen } from '../access.js';
 
 export default function Login() {
   const { login } = useAuth();
@@ -16,8 +17,10 @@ export default function Login() {
     setError('');
     setBusy(true);
     try {
-      await login(email, password);
-      navigate(location.state?.from || '/', { replace: true });
+      const me = await login(email, password);
+      // go back to the page that asked for the login, but only if this account may open it
+      const from = location.state?.from;
+      navigate(from && canOpen(from, me) ? from : '/', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

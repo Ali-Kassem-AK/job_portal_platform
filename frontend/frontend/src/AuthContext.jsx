@@ -10,7 +10,9 @@ export function AuthProvider({ children }) {
 
   const loadMe = useCallback(async () => {
     try {
-      setUser(await api('/auth/me'));
+      const me = await api('/auth/me');
+      setUser(me);
+      return me;
     } catch {
       setToken(null); // expired or invalid session
       setUser(null);
@@ -31,7 +33,7 @@ export function AuthProvider({ children }) {
   async function login(email, password) {
     const { token } = await api('/auth/login', { method: 'POST', body: { email, password } });
     setToken(token);
-    await loadMe();
+    return loadMe(); // the signed-in user, so the caller can decide where to go
   }
 
   async function register(form) {

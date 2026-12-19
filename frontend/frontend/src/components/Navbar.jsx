@@ -37,8 +37,8 @@ export default function Navbar() {
   }
 
   async function handleLogout() {
+    navigate('/', { replace: true }); // leave the protected page first, so the login page does not remember it
     await logout();
-    navigate('/');
   }
 
   const isDark = theme === 'dark';
